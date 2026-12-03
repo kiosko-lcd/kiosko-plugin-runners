@@ -46,7 +46,7 @@ export default definePlugin({
     // statfs of Docker's data folder; config.toml only if you set its path.
     files: ['user'],
   },
-  resources: { memoryMb: 15, cpu: 'low' },
+  resources: { memoryMb: 25, cpu: 'low' },
   widgets: [now, cache, compact],
   sources: [runnersSource],
   templates: [
