@@ -118,10 +118,10 @@ function render(g: Graphics, ctx: Ctx): void {
 
   // A wide strip: the total, the last day's bars, the details.
   if (box.w >= box.h * 3.2) {
-    const s = clamp(Math.round(box.h * 0.14), MIN_PX, 20);
+    const s = clamp(Math.round(box.h * 0.14), MIN_PX, Math.max(20, Math.round(box.h * 0.09)));
     const lh = s * 1.42;
     const label = { size: s, family: theme.fonts.sans, color: c.inkDim };
-    const bs = clamp(Math.round(box.h * 0.46), MIN_PX, 84);
+    const bs = clamp(Math.round(box.h * 0.46), MIN_PX, Math.max(84, Math.round(box.h * 0.38)));
     const unit = clamp(Math.round(bs * 0.42), MIN_PX, 34);
     let x = box.x;
     if (total) {

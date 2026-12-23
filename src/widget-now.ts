@@ -66,26 +66,35 @@ function render(g: Graphics, ctx: Ctx): void {
     return;
   }
 
-  const s = clamp(Math.round(Math.min(box.h * 0.1, box.w / 14)), MIN_PX, 22);
-  // A wide strip: the big number on the left, the lines next to it in columns.
+  const s = clamp(Math.round(Math.min(box.h * 0.1, box.w / 14)), MIN_PX, Math.max(22, box.h * 0.05));
+  // A wide strip: the big number on the left, the lines next to it in columns and,
+  // in a big one, the caches and the free disk at the right.
   if (box.w >= box.h * 3.2 && big) {
-    const s = clamp(Math.round(box.h * 0.15), MIN_PX, 20);
-    const bs = clamp(Math.round(box.h * 0.5), MIN_PX, 90);
-    const label = { size: clamp(Math.round(bs * 0.28), MIN_PX, 20), family: theme.fonts.sans, color: c.inkDim };
+    const bs = clamp(Math.round(box.h * 0.5), MIN_PX, Math.max(90, box.h * 0.42));
+    const label = { size: clamp(Math.round(bs * 0.28), MIN_PX, Math.max(20, box.h * 0.1)), family: theme.fonts.sans, color: c.inkDim };
     const bw = Math.max(kit.measureTracked(g, big.value, { size: bs, family: theme.fonts.sansBold }), kit.measureTracked(g, big.label, label));
     const top = box.y + (box.h - bs * 1.05 - label.size * 1.4) / 2;
     kit.drawTracked(g, big.value, box.x, top + bs * 0.88, { size: bs, family: theme.fonts.sansBold, color: levelInk(ctx, head.level ?? 'none') });
     kit.drawTracked(g, big.label, box.x, top + bs * 1.05 + label.size * 1.05, label);
+    const figs = box.h >= 150 && box.w >= box.h * 4 ? storageFigures(ctx, d) : [];
+    const fw = figs.length ? Math.min(box.h * 0.9, box.w * 0.2) : 0;
+    const lines = [head, ...rows].filter((l) => l.parts.length);
+    // As big as lets every line in, in columns of a readable width.
+    let s = clamp(Math.round(box.h * 0.15), MIN_PX, Math.max(20, Math.round(box.h * 0.12)));
+    const room = () => box.w - bw - s * 1.6 - (fw ? fw + s : 0);
+    const per = () => Math.max(1, Math.floor(box.h / (s * 1.42)));
+    while (s > MIN_PX && room() / Math.ceil(lines.length / per()) < s * 14) s--;
     const x0 = box.x + bw + s * 1.6;
-    const lines = [head, ...rows];
     const lh = s * 1.42;
-    const per = Math.max(1, Math.floor(box.h / lh));
-    const cols = Math.max(1, Math.min(Math.ceil(lines.length / per), Math.floor((box.x + box.w - x0) / (s * 14))));
-    const colW = (box.x + box.w - x0) / cols;
+    const cols = Math.max(1, Math.min(Math.ceil(lines.length / per()), Math.floor(room() / (s * 14))));
+    const colW = room() / cols;
     for (let i = 0; i < cols; i++) {
-      const chunk = lines.slice(i * per, (i + 1) * per);
+      const chunk = lines.slice(i * per(), (i + 1) * per());
       drawLines(g, ctx, chunk, x0 + i * colW, box.y + (box.h - chunk.length * lh) / 2, colW - s, box.y + box.h, s);
     }
+    const fh = box.h / Math.max(1, figs.length);
+    const size = Math.min(...figs.map((f) => figureBig(g, ctx, f, fw, fh)));
+    figs.forEach((f, i) => drawFigure(g, ctx, f, box.x + box.w - fw, box.y + i * fh, fw, fh, size));
     return;
   }
 
