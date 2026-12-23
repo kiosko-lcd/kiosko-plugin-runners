@@ -314,12 +314,12 @@ export function fitSize(g: Graphics, ctx: Ctx, text: string, w: number, max: num
 
 function figureMetrics(g: Graphics, ctx: Ctx, f: Figure, w: number, h: number) {
   const { kit, theme } = ctx;
-  const s = clamp(Math.round(Math.min(h * 0.17, w / 9)), MIN_PX, 22);
+  const s = clamp(Math.round(Math.min(h * 0.17, w / 9)), MIN_PX, Math.max(22, Math.min(h * 0.08, w / 14)));
   const hasSub = h >= s * 4.2;
-  const unitSize = clamp(Math.round(s * 1.05), MIN_PX, 26);
+  const unitSize = Math.round(s * 1.05);
   const unitW = f.unit ? kit.measureTracked(g, ` ${f.unit}`, { size: unitSize, family: theme.fonts.sans }) : 0;
   const room = h - s * 1.5 - (hasSub ? s * 1.5 : 0);
-  const big = Math.max(MIN_PX, Math.min(fitSize(g, ctx, f.value, Math.max(10, w - unitW), Math.min(room * 0.92, 96)), Math.round(room * 0.92)));
+  const big = Math.max(MIN_PX, Math.min(fitSize(g, ctx, f.value, Math.max(10, w - unitW), Math.min(room * 0.92, Math.max(96, h * 0.45))), Math.round(room * 0.92)));
   return { s, hasSub: hasSub && !!f.sub?.length, unitSize, unitW, big };
 }
 

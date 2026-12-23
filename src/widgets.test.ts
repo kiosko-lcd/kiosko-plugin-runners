@@ -181,3 +181,12 @@ test('empty: nothing set up passes the turn; an idle runner, Docker down or only
   const metricsOnly: RunnersData = { ...v.nothing!, metrics: demoData(NOW).metrics };
   assert.equal(compact.empty!(st(metricsOnly)), false);
 });
+
+test('now: a big strip has every line and, at the right, the caches and the free disk', () => {
+  for (const locale of LOCALES) {
+    const r = renderWidget(now, { size: { w: 1880, h: 400 }, locale, now: NOW });
+    assert.equal(r.outside, 0, locale);
+    for (const t of ['2/4', 'web', 'api', 'GitLab', 'GitHub']) assert.ok(r.texts.includes(t), `${locale}: ${t} in ${r.texts.join(' | ')}`);
+    assert.ok(r.texts.some((t) => /^27[.,]9$/.test(t)) && r.texts.some((t) => /^48[.,]3$/.test(t)), `${locale}: ${r.texts.join(' | ')}`);
+  }
+});
